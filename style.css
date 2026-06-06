@@ -1,0 +1,318 @@
+
+:root {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 0;
+  --my: 0;
+  --shine-x: 50%;
+  --shine-y: 50%;
+  --shadow-x: 0px;
+  --shadow-y: 24px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at 50% -10%, rgba(255,255,255,.06), transparent 34rem),
+    #0b1715;
+  color: #f4ead7;
+  font-family: "Source Han Sans SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+.page {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding:
+    max(20px, env(safe-area-inset-top))
+    max(18px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom))
+    max(18px, env(safe-area-inset-left));
+}
+
+.topbar {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(24px, 4vw, 46px);
+  font-weight: 500;
+  letter-spacing: .12em;
+}
+
+.gyro-button {
+  appearance: none;
+  border: 1px solid rgba(244,234,215,.24);
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: rgba(255,255,255,.065);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  transition: background .2s ease, transform .2s ease, border-color .2s ease;
+}
+
+.gyro-button:hover {
+  transform: translateY(-1px);
+  background: rgba(255,255,255,.10);
+  border-color: rgba(244,234,215,.4);
+}
+
+.gyro-button.is-active {
+  background: rgba(224,168,57,.18);
+  border-color: rgba(224,168,57,.52);
+}
+
+.stage {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  perspective: 1500px;
+  padding: 6px 0 24px;
+}
+
+.poster-shell {
+  position: relative;
+  width: min(82vw, 580px);
+  aspect-ratio: 857 / 1536;
+  border-radius: 28px;
+  transform-style: preserve-3d;
+  transform:
+    rotateX(var(--rx))
+    rotateY(var(--ry))
+    translateZ(0);
+  transition: transform .12s ease-out;
+  isolation: isolate;
+  overflow: hidden;
+  clip-path: inset(0 round 28px);
+  will-change: transform;
+  filter:
+    drop-shadow(var(--shadow-x) var(--shadow-y) 34px rgba(0,0,0,.46))
+    drop-shadow(0 2px 5px rgba(0,0,0,.24));
+}
+
+.poster-shell::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid rgba(255,255,255,.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.18),
+    inset 0 -1px 0 rgba(0,0,0,.24);
+  pointer-events: none;
+  transform: translateZ(160px);
+  z-index: 20;
+}
+
+.poster-plane,
+.specular,
+.iridescence,
+.glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.poster-plane {
+  background-image: url("./assets/poster.jpeg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  will-change: transform;
+}
+
+.poster-base {
+  z-index: 1;
+  transform: translateZ(0) scale(1.002);
+  filter: saturate(1.025) contrast(1.015);
+}
+
+/* 强化重影伪3D：位移从亚像素提升到可见的 7–20px，
+   但仍使用局部遮罩，避免整张图发糊。 */
+.depth {
+  z-index: 2;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  will-change: transform, opacity;
+}
+
+/* 顶部左右蝴蝶，轻微向右下漂移 */
+.depth-a {
+  opacity: .16;
+  mix-blend-mode: normal;
+  transform:
+    translate3d(
+      calc(var(--mx) * 8px),
+      calc(var(--my) * 7px),
+      52px
+    )
+    scale(1.045);
+  filter: saturate(1.04) contrast(1.02);
+  mask-image:
+    radial-gradient(ellipse 35% 23% at 23% 14%, #000 0 48%, rgba(0,0,0,.78) 61%, transparent 82%),
+    radial-gradient(ellipse 36% 24% at 78% 16%, #000 0 48%, rgba(0,0,0,.78) 61%, transparent 82%);
+  -webkit-mask-image:
+    radial-gradient(ellipse 35% 23% at 23% 14%, #000 0 48%, rgba(0,0,0,.78) 61%, transparent 82%),
+    radial-gradient(ellipse 36% 24% at 78% 16%, #000 0 48%, rgba(0,0,0,.78) 61%, transparent 82%);
+}
+
+/* 中央大型蝴蝶，反方向漂移，制造明确前后分离 */
+.depth-b {
+  opacity: .18;
+  mix-blend-mode: soft-light;
+  transform:
+    translate3d(
+      calc(var(--mx) * -12px),
+      calc(var(--my) * -10px),
+      82px
+    )
+    scale(1.055);
+  filter: saturate(1.12) contrast(1.04) brightness(1.02);
+  mask-image:
+    radial-gradient(ellipse 46% 30% at 49% 34%, #000 0 48%, rgba(0,0,0,.74) 61%, transparent 82%);
+  -webkit-mask-image:
+    radial-gradient(ellipse 46% 30% at 49% 34%, #000 0 48%, rgba(0,0,0,.74) 61%, transparent 82%);
+}
+
+/* 左右中部蝴蝶簇，位移更明显 */
+.depth-c {
+  opacity: .14;
+  mix-blend-mode: normal;
+  transform:
+    translate3d(
+      calc(var(--mx) * 15px),
+      calc(var(--my) * 13px),
+      112px
+    )
+    scale(1.064);
+  filter: saturate(1.08) contrast(1.035);
+  mask-image:
+    radial-gradient(ellipse 35% 26% at 20% 59%, #000 0 45%, rgba(0,0,0,.68) 59%, transparent 81%),
+    radial-gradient(ellipse 35% 26% at 80% 60%, #000 0 45%, rgba(0,0,0,.68) 59%, transparent 81%);
+  -webkit-mask-image:
+    radial-gradient(ellipse 35% 26% at 20% 59%, #000 0 45%, rgba(0,0,0,.68) 59%, transparent 81%),
+    radial-gradient(ellipse 35% 26% at 80% 60%, #000 0 45%, rgba(0,0,0,.68) 59%, transparent 81%);
+}
+
+/* 底部主体，最大位移但最低透明度 */
+.depth-d {
+  opacity: .12;
+  mix-blend-mode: screen;
+  transform:
+    translate3d(
+      calc(var(--mx) * -20px),
+      calc(var(--my) * -17px),
+      148px
+    )
+    scale(1.074);
+  filter: saturate(1.16) contrast(1.05) brightness(1.025);
+  mask-image:
+    radial-gradient(ellipse 50% 30% at 50% 82%, #000 0 43%, rgba(0,0,0,.62) 58%, transparent 81%);
+  -webkit-mask-image:
+    radial-gradient(ellipse 50% 30% at 50% 82%, #000 0 43%, rgba(0,0,0,.62) 58%, transparent 81%);
+}
+
+.specular-wide {
+  z-index: 8;
+  transform: translateZ(142px);
+  background:
+    linear-gradient(
+      112deg,
+      transparent 25%,
+      rgba(255,255,255,.03) 38%,
+      rgba(255,240,185,.27) 48%,
+      rgba(255,255,255,.06) 55%,
+      transparent 68%
+    );
+  background-size: 220% 220%;
+  background-position: var(--shine-x) var(--shine-y);
+  mix-blend-mode: screen;
+  opacity: .66;
+}
+
+.specular-edge {
+  z-index: 9;
+  transform: translateZ(148px);
+  background:
+    radial-gradient(
+      circle at var(--shine-x) var(--shine-y),
+      rgba(255,255,255,.34) 0,
+      rgba(255,222,133,.16) 11%,
+      transparent 34%
+    );
+  mix-blend-mode: screen;
+  opacity: .72;
+}
+
+.iridescence {
+  z-index: 7;
+  transform: translateZ(136px);
+  background:
+    conic-gradient(
+      from 40deg at var(--shine-x) var(--shine-y),
+      transparent 0deg,
+      rgba(90,180,231,.10) 42deg,
+      rgba(81,153,137,.16) 84deg,
+      rgba(237,184,67,.12) 124deg,
+      transparent 178deg,
+      rgba(212,124,52,.10) 232deg,
+      transparent 300deg
+    );
+  mix-blend-mode: color-dodge;
+  opacity: .48;
+  filter: blur(7px);
+}
+
+.glass {
+  z-index: 10;
+  transform: translateZ(152px);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.05), transparent 18%, transparent 82%, rgba(0,0,0,.06));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.04);
+}
+
+@media (max-width: 760px) {
+  .page { padding-inline: 14px; }
+  .topbar { padding-bottom: 12px; }
+  .poster-shell {
+    width: min(92vw, 500px);
+    border-radius: 22px;
+    clip-path: inset(0 round 22px);
+  }
+  .depth-a { opacity: .085; }
+  .depth-b { opacity: .095; }
+  .depth-c { opacity: .070; }
+  .depth-d { opacity: .055; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster-shell { transition: none; transform: none !important; }
+  .depth, .specular, .iridescence { display: none; }
+}
+
+
+.poster-plane,
+.specular,
+.iridescence,
+.glass {
+  overflow: hidden;
+}
